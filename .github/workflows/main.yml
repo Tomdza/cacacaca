@@ -1,0 +1,77 @@
+-- Loading screen đơn giản cho executor
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+-- tránh tạo trùng nếu chạy lại script
+if PlayerGui:FindFirstChild("ExecutorLoading") then
+	PlayerGui.ExecutorLoading:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ExecutorLoading"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999
+gui.Parent = PlayerGui
+
+local bg = Instance.new("Frame")
+bg.Size = UDim2.fromScale(1, 1)
+bg.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+bg.BackgroundTransparency = 0.15
+bg.BorderSizePixel = 0
+bg.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 32)
+title.Position = UDim2.fromScale(0, 0.42)
+title.BackgroundTransparency = 1
+title.Text = "Đang tải script..."
+title.TextColor3 = Color3.fromRGB(240, 240, 240)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.Parent = bg
+
+local barBg = Instance.new("Frame")
+barBg.Size = UDim2.new(0.5, 0, 0, 8)
+barBg.Position = UDim2.fromScale(0.25, 0.52)
+barBg.BackgroundColor3 = Color3.fromRGB(50, 50, 55)
+barBg.BorderSizePixel = 0
+barBg.Parent = bg
+
+local bar = Instance.new("Frame")
+bar.Size = UDim2.new(0, 0, 1, 0)
+bar.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+bar.BorderSizePixel = 0
+bar.Parent = barBg
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(1, 0)
+corner.Parent = bar
+
+-- hàm cập nhật tiến trình (0 -> 1)
+local function setProgress(alpha)
+	TweenService:Create(bar, TweenInfo.new(0.25, Enum.EasingStyle.Quad), {
+		Size = UDim2.new(alpha, 0, 1, 0)
+	}):Play()
+end
+
+-- ví dụ: chạy 5 bước
+for i = 1, 5 do
+	setProgress(i / 5)
+	task.wait(0.4)
+end
+
+-- đóng loading rồi chạy phần code chính
+task.wait(0.3)
+local fade = TweenService:Create(bg, TweenInfo.new(0.4), { BackgroundTransparency = 1 })
+local t1 = TweenService:Create(title, TweenInfo.new(0.4), { TextTransparency = 1 })
+local t2 = TweenService:Create(barBg, TweenInfo.new(0.4), { BackgroundTransparency = 1 })
+fade:Play(); t1:Play(); t2:Play()
+fade.Completed:Wait()
+gui:Destroy()
+
+-- ===== CODE CHÍNH ĐẶT TỪ ĐÂY =====
+-- ví dụ: load phần Headless + Korblox của bạn
+print("Bắt đầu chạy script chính")
